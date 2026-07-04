@@ -1,9 +1,8 @@
 """ORM 模型定义。"""
 
-import json
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -76,7 +75,7 @@ class ProductSnapshot(Base):
     stock_status: Mapped[Optional[str]] = mapped_column(String(16))
     bsr: Mapped[Optional[int]] = mapped_column(Integer)
     bsr_category: Mapped[Optional[str]] = mapped_column(String(255))
-    rating: Mapped[Optional[float]] = mapped_column(DECIMAL(3, 2))
+    rating: Mapped[Optional[Decimal]] = mapped_column(DECIMAL(3, 2))
     review_count: Mapped[Optional[int]] = mapped_column(Integer)
     title: Mapped[Optional[str]] = mapped_column(String(512))
     raw_data: Mapped[Optional[dict]] = mapped_column(JSON)
