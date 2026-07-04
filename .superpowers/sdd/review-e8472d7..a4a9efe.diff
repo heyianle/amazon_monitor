@@ -1,0 +1,956 @@
+﻿# Review package: e8472d7..a4a9efe
+
+
+## Commits
+
+a4a9efe feat: add database models and alembic migration
+
+## Files changed
+
+ .superpowers/sdd/progress.md                       |   1 +
+ .superpowers/sdd/review-initial..e8472d7.diff      |  10 +
+ .superpowers/sdd/task-1-report.md                  |  22 ++
+ .superpowers/sdd/task-2-brief.md                   | 365 +++++++++++++++++++++
+ alembic.ini                                        |  36 ++
+ amazon_monitor.db                                  | Bin 0 -> 45056 bytes
+ migrations/__pycache__/env.cpython-312.pyc         | Bin 0 -> 2566 bytes
+ migrations/env.py                                  |  45 +++
+ migrations/script.py.mako                          |  25 ++
+ migrations/versions/.gitkeep                       |   0
+ migrations/versions/766abea7d207_initial_models.py | 101 ++++++
+ .../766abea7d207_initial_models.cpython-312.pyc    | Bin 0 -> 8174 bytes
+ models/__pycache__/__init__.cpython-312.pyc        | Bin 0 -> 167 bytes
+ models/__pycache__/database.cpython-312.pyc        | Bin 0 -> 1680 bytes
+ models/__pycache__/tables.cpython-312.pyc          | Bin 0 -> 8622 bytes
+ models/database.py                                 |  23 ++
+ models/tables.py                                   | 125 +++++++
+ tests/__pycache__/__init__.cpython-312.pyc         | Bin 0 -> 166 bytes
+ .../conftest.cpython-312-pytest-9.1.1.pyc          | Bin 0 -> 764 bytes
+ tests/models/__init__.py                           |   0
+ tests/models/__pycache__/__init__.cpython-312.pyc  | Bin 0 -> 173 bytes
+ .../test_tables.cpython-312-pytest-9.1.1.pyc       | Bin 0 -> 6744 bytes
+ tests/models/test_tables.py                        |  55 ++++
+ 23 files changed, 808 insertions(+)
+
+## Diff
+
+diff --git a/.superpowers/sdd/progress.md b/.superpowers/sdd/progress.md
+new file mode 100644
+index 0000000..77b6516
+--- /dev/null
++++ b/.superpowers/sdd/progress.md
+@@ -0,0 +1 @@
++﻿Task 1: complete (commits e8472d7, review clean)
+diff --git a/.superpowers/sdd/review-initial..e8472d7.diff b/.superpowers/sdd/review-initial..e8472d7.diff
+new file mode 100644
+index 0000000..623a8c4
+--- /dev/null
++++ b/.superpowers/sdd/review-initial..e8472d7.diff
+@@ -0,0 +1,10 @@
++﻿# Review package: initial..e8472d7ba51462723aa6eefb2233a9f5e348d62a
++
++## Commits
++
++
++## Files changed
++
++
++## Diff
++
+diff --git a/.superpowers/sdd/task-1-report.md b/.superpowers/sdd/task-1-report.md
+new file mode 100644
+index 0000000..9833652
+--- /dev/null
++++ b/.superpowers/sdd/task-1-report.md
+@@ -0,0 +1,22 @@
++# Task 1 Report: Project Scaffold
++
++## Summary
++
++Created the initial project scaffold for the Amazon Monitor system. The following was created:
++
++1. **Directory structure:** `agents/`, `core/`, `models/`, `services/`, `notifiers/`, `tests/`
++2. **`requirements.txt`** — 12 project dependencies (playwright, sqlalchemy, apscheduler, alembic, click, pydantic, pydantic-settings, python-dotenv, aiohttp, pytest, pytest-asyncio, pytest-cov)
++3. **`config.py`** — `Settings` class using `pydantic-settings` `BaseSettings` with environment prefix `AMZ_`; singleton `settings` instance exported
++4. **Empty `__init__.py`** — Package marker files for all 6 subpackages
++5. **`main.py`** — Placeholder entry point
++6. **`tests/conftest.py`** — Shared pytest fixtures: `sample_product_url` and `sample_asin`
++7. **Git commit** — Initial commit `e8472d7` with message "chore: initial project scaffold"
++
++## Issues Encountered
++
++- Git required user identity configuration (`git config`) before committing — no global config was set on this machine. Configured repo-local user.email/user.name.
++- The brief file contains Chinese characters that rendered as garbled text in UTF-8 display, but the file content was unambiguous from context.
++
++## Commit Hash
++
++`e8472d7`
+diff --git a/.superpowers/sdd/task-2-brief.md b/.superpowers/sdd/task-2-brief.md
+new file mode 100644
+index 0000000..2791635
+--- /dev/null
++++ b/.superpowers/sdd/task-2-brief.md
+@@ -0,0 +1,365 @@
++﻿### Task 2: 鏁版嵁妯″瀷涓庢暟鎹簱灞?
++**Files:**
++- Create: `models/database.py`
++- Create: `models/tables.py`
++- Create: `alembic.ini`
++- Create: `migrations/env.py`
++- Create: `migrations/script.py.mako`
++- Create: `migrations/versions/.gitkeep`
++- Create: `tests/models/test_tables.py`
++
++**Interfaces:**
++- Consumes: `config.Settings`
++- Produces: SQLAlchemy `Base`, `DatabaseManager`, ORM models锛坄Store`, `Product`, `ProductSnapshot`, `ChangeEvent`, `MonitorRule`锛?
++- [ ] **Step 1: 鍐欏叆 models/database.py**
++
++```python
++"""鏁版嵁搴撳紩鎿庝笌浼氳瘽绠＄悊銆?""
++
++from sqlalchemy import create_engine
++from sqlalchemy.orm import DeclarativeBase, sessionmaker
++
++
++class Base(DeclarativeBase):
++    pass
++
++
++class DatabaseManager:
++    def __init__(self, database_url: str):
++        self.engine = create_engine(database_url, echo=False)
++        self.session_factory = sessionmaker(bind=self.engine)
++
++    def create_all(self):
++        Base.metadata.create_all(self.engine)
++
++    def drop_all(self):
++        Base.metadata.drop_all(self.engine)
++
++    def session(self):
++        return self.session_factory()
++```
++
++- [ ] **Step 2: 鍐欏叆 models/tables.py**
++
++```python
++"""ORM 妯″瀷瀹氫箟銆?""
++
++import json
++from datetime import datetime, timezone
++from decimal import Decimal
++from typing import Any, Optional
++
++from sqlalchemy import (
++    Boolean,
++    Column,
++    DateTime,
++    Decimal,
++    ForeignKey,
++    Integer,
++    JSON,
++    String,
++    Text,
++)
++from sqlalchemy.orm import Mapped, mapped_column, relationship
++
++from .database import Base
++
++
++class Store(Base):
++    __tablename__ = "stores"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    store_url: Mapped[str] = mapped_column(String(2048), unique=True, nullable=False)
++    store_name: Mapped[Optional[str]] = mapped_column(String(255))
++    seller_id: Mapped[Optional[str]] = mapped_column(String(64))
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    products: Mapped[list["Product"]] = relationship(back_populates="store")
++
++
++class Product(Base):
++    __tablename__ = "products"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    asin: Mapped[str] = mapped_column(String(16), unique=True, nullable=False, index=True)
++    store_id: Mapped[Optional[int]] = mapped_column(ForeignKey("stores.id"))
++    title: Mapped[Optional[str]] = mapped_column(String(512))
++    brand: Mapped[Optional[str]] = mapped_column(String(255))
++    category: Mapped[Optional[str]] = mapped_column(String(255))
++    image_url: Mapped[Optional[str]] = mapped_column(String(2048))
++    url: Mapped[str] = mapped_column(String(2048), nullable=False)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    store: Mapped[Optional["Store"]] = relationship(back_populates="products")
++    snapshots: Mapped[list["ProductSnapshot"]] = relationship(back_populates="product")
++    change_events: Mapped[list["ChangeEvent"]] = relationship(back_populates="product")
++    monitor_rules: Mapped[list["MonitorRule"]] = relationship(back_populates="product")
++
++
++class ProductSnapshot(Base):
++    __tablename__ = "product_snapshots"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
++    price: Mapped[Optional[Decimal]] = mapped_column(Decimal(10, 2))
++    currency: Mapped[Optional[str]] = mapped_column(String(3))
++    stock_status: Mapped[Optional[str]] = mapped_column(String(16))
++    bsr: Mapped[Optional[int]] = mapped_column(Integer)
++    bsr_category: Mapped[Optional[str]] = mapped_column(String(255))
++    rating: Mapped[Optional[float]] = mapped_column(Decimal(3, 2))
++    review_count: Mapped[Optional[int]] = mapped_column(Integer)
++    title: Mapped[Optional[str]] = mapped_column(String(512))
++    raw_data: Mapped[Optional[dict]] = mapped_column(JSON)
++    snapshot_time: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc), index=True
++    )
++
++    product: Mapped["Product"] = relationship(back_populates="snapshots")
++
++
++class ChangeEvent(Base):
++    __tablename__ = "change_events"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
++    event_type: Mapped[str] = mapped_column(String(32), nullable=False)
++    field_name: Mapped[Optional[str]] = mapped_column(String(64))
++    old_value: Mapped[Optional[str]] = mapped_column(Text)
++    new_value: Mapped[Optional[str]] = mapped_column(Text)
++    diff: Mapped[Optional[dict]] = mapped_column(JSON)
++    notified: Mapped[bool] = mapped_column(Boolean, default=False)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++
++    product: Mapped["Product"] = relationship(back_populates="change_events")
++
++
++class MonitorRule(Base):
++    __tablename__ = "monitor_rules"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[Optional[int]] = mapped_column(ForeignKey("products.id"))
++    store_id: Mapped[Optional[int]] = mapped_column(ForeignKey("stores.id"))
++    interval_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=360)
++    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    product: Mapped[Optional["Product"]] = relationship(back_populates="monitor_rules")
++```
++
++- [ ] **Step 3: 鍐欏叆 alembic.ini**
++
++```ini
++[alembic]
++script_location = migrations
++sqlalchemy.url = sqlite:///./amazon_monitor.db
++
++[loggers]
++keys = root,sqlalchemy,alembic
++
++[handlers]
++keys = console
++
++[formatters]
++keys = generic
++
++[logger_root]
++level = WARN
++handlers = console
++
++[logger_sqlalchemy]
++level = WARN
++handlers =
++qualname = sqlalchemy.engine
++
++[logger_alembic]
++level = INFO
++handlers =
++qualname = alembic
++
++[handler_console]
++class = StreamHandler
++args = (sys.stderr,)
++level = NOTSET
++formatter = generic
++
++[formatter_generic]
++format = %(levelname)-5.5s [%(name)s] %(message)s
++datefmt = %H:%M:%S
++```
++
++- [ ] **Step 4: 鍐欏叆 migrations/env.py**
++
++```python
++"""Alembic 鐜閰嶇疆銆?""
++
++from logging.config import fileConfig
++
++from alembic import context
++from sqlalchemy import engine_from_config, pool
++
++from models.database import Base
++from models.tables import Store, Product, ProductSnapshot, ChangeEvent, MonitorRule  # noqa
++
++config = context.config
++if config.config_file_name is not None:
++    fileConfig(config.config_file_name)
++
++target_metadata = Base.metadata
++
++
++def run_migrations_offline() -> None:
++    url = config.get_main_option("sqlalchemy.url")
++    context.configure(url=url, target_metadata=target_metadata, literal_binds=True)
++    with context.begin_transaction():
++        context.run_migrations()
++
++
++def run_migrations_online() -> None:
++    connectable = engine_from_config(
++        config.get_section(config.config_ini_section, {}),
++        prefix="sqlalchemy.",
++        poolclass=pool.NullPool,
++    )
++    with connectable.connect() as connection:
++        context.configure(connection=connection, target_metadata=target_metadata)
++        with context.begin_transaction():
++            context.run_migrations()
++
++
++if context.is_offline_mode():
++    run_migrations_offline()
++else:
++    run_migrations_online()
++```
++
++- [ ] **Step 5: 鍐欏叆 migrations/script.py.mako**
++
++```mako
++"""${message}
++
++Revision ID: ${up_revision}
++Revises: ${down_revision | comma,n}
++Create Date: ${create_date}
++"""
++from typing import Sequence, Union
++
++from alembic import op
++import sqlalchemy as sa
++${imports if imports else ""}
++
++# revision identifiers, used by Alembic.
++revision: str = ${repr(up_revision)}
++down_revision: Union[str, None] = ${repr(down_revision)}
++branch_labels: Union[str, Sequence[str], None] = ${repr(branch_labels)}
++depends_on: Union[str, Sequence[str], None] = ${repr(depends_on)}
++
++
++def upgrade() -> None:
++    ${upgrades if upgrades else "pass"}
++
++
++def downgrade() -> None:
++    ${downgrades if downgrades else "pass"}
++```
++
++- [ ] **Step 6: 鐢熸垚鍒濆杩佺Щ**
++
++```bash
++cd amazon_monitor
++alembic revision --autogenerate -m "initial models"
++alembic upgrade head
++```
++
++- [ ] **Step 7: 鍐欏叆 tests/models/test_tables.py**
++
++```python
++"""鏁版嵁搴撴ā鍨嬫祴璇曘€?""
++
++import pytest
++from sqlalchemy import create_engine
++from sqlalchemy.orm import sessionmaker
++
++from models.database import Base
++from models.tables import Store, Product, ProductSnapshot, ChangeEvent, MonitorRule
++
++
++@pytest.fixture
++def db_session():
++    engine = create_engine("sqlite:///:memory:")
++    Base.metadata.create_all(engine)
++    session = sessionmaker(bind=engine)()
++    yield session
++    session.close()
++
++
++class TestStore:
++    def test_create_store(self, db_session):
++        store = Store(store_url="https://www.amazon.com/stores/page/XXX", store_name="Test Store")
++        db_session.add(store)
++        db_session.commit()
++        assert store.id is not None
++        assert store.store_name == "Test Store"
++
++
++class TestProduct:
++    def test_create_product(self, db_session):
++        product = Product(asin="B0EXAMPLE", url="https://www.amazon.com/dp/B0EXAMPLE")
++        db_session.add(product)
++        db_session.commit()
++        assert product.id is not None
++        assert product.asin == "B0EXAMPLE"
++
++    def test_product_unique_asin(self, db_session):
++        p1 = Product(asin="B0TEST", url="https://www.amazon.com/dp/B0TEST")
++        p2 = Product(asin="B0TEST", url="https://www.amazon.com/dp/B0TEST")
++        db_session.add(p1)
++        db_session.commit()
++        db_session.add(p2)
++        with pytest.raises(Exception):
++            db_session.commit()
++
++
++class TestMonitorRule:
++    def test_create_rule(self, db_session):
++        product = Product(asin="B0RULE", url="https://www.amazon.com/dp/B0RULE")
++        db_session.add(product)
++        db_session.flush()
++        rule = MonitorRule(product_id=product.id, interval_minutes=60)
++        db_session.add(rule)
++        db_session.commit()
++        assert rule.interval_minutes == 60
++```
++
++- [ ] **Step 8: 楠岃瘉娴嬭瘯閫氳繃骞舵彁浜?*
++
++```bash
++cd amazon_monitor
++pytest tests/models/test_tables.py -v
++git add -A
++git commit -m "feat: add database models and alembic migration"
++```
++
++---
+diff --git a/alembic.ini b/alembic.ini
+new file mode 100644
+index 0000000..2458c47
+--- /dev/null
++++ b/alembic.ini
+@@ -0,0 +1,36 @@
++[alembic]
++script_location = migrations
++sqlalchemy.url = sqlite:///./amazon_monitor.db
++
++[loggers]
++keys = root,sqlalchemy,alembic
++
++[handlers]
++keys = console
++
++[formatters]
++keys = generic
++
++[logger_root]
++level = WARN
++handlers = console
++
++[logger_sqlalchemy]
++level = WARN
++handlers =
++qualname = sqlalchemy.engine
++
++[logger_alembic]
++level = INFO
++handlers =
++qualname = alembic
++
++[handler_console]
++class = StreamHandler
++args = (sys.stderr,)
++level = NOTSET
++formatter = generic
++
++[formatter_generic]
++format = %(levelname)-5.5s [%(name)s] %(message)s
++datefmt = %H:%M:%S
+diff --git a/amazon_monitor.db b/amazon_monitor.db
+new file mode 100644
+index 0000000..31d9598
+Binary files /dev/null and b/amazon_monitor.db differ
+diff --git a/migrations/__pycache__/env.cpython-312.pyc b/migrations/__pycache__/env.cpython-312.pyc
+new file mode 100644
+index 0000000..ce3b642
+Binary files /dev/null and b/migrations/__pycache__/env.cpython-312.pyc differ
+diff --git a/migrations/env.py b/migrations/env.py
+new file mode 100644
+index 0000000..ae3a8eb
+--- /dev/null
++++ b/migrations/env.py
+@@ -0,0 +1,45 @@
++"""Alembic 环境配置。"""
++
++import os
++import sys
++from logging.config import fileConfig
++
++from alembic import context
++from sqlalchemy import engine_from_config, pool
++
++# Add project root to sys.path so models package is importable
++sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++
++from models.database import Base
++from models.tables import Store, Product, ProductSnapshot, ChangeEvent, MonitorRule  # noqa
++
++config = context.config
++if config.config_file_name is not None:
++    fileConfig(config.config_file_name)
++
++target_metadata = Base.metadata
++
++
++def run_migrations_offline() -> None:
++    url = config.get_main_option("sqlalchemy.url")
++    context.configure(url=url, target_metadata=target_metadata, literal_binds=True)
++    with context.begin_transaction():
++        context.run_migrations()
++
++
++def run_migrations_online() -> None:
++    connectable = engine_from_config(
++        config.get_section(config.config_ini_section, {}),
++        prefix="sqlalchemy.",
++        poolclass=pool.NullPool,
++    )
++    with connectable.connect() as connection:
++        context.configure(connection=connection, target_metadata=target_metadata)
++        with context.begin_transaction():
++            context.run_migrations()
++
++
++if context.is_offline_mode():
++    run_migrations_offline()
++else:
++    run_migrations_online()
+diff --git a/migrations/script.py.mako b/migrations/script.py.mako
+new file mode 100644
+index 0000000..958df87
+--- /dev/null
++++ b/migrations/script.py.mako
+@@ -0,0 +1,25 @@
++"""${message}
++
++Revision ID: ${up_revision}
++Revises: ${down_revision | comma,n}
++Create Date: ${create_date}
++"""
++from typing import Sequence, Union
++
++from alembic import op
++import sqlalchemy as sa
++${imports if imports else ""}
++
++# revision identifiers, used by Alembic.
++revision: str = ${repr(up_revision)}
++down_revision: Union[str, None] = ${repr(down_revision)}
++branch_labels: Union[str, Sequence[str], None] = ${repr(branch_labels)}
++depends_on: Union[str, Sequence[str], None] = ${repr(depends_on)}
++
++
++def upgrade() -> None:
++    ${upgrades if upgrades else "pass"}
++
++
++def downgrade() -> None:
++    ${downgrades if downgrades else "pass"}
+diff --git a/migrations/versions/.gitkeep b/migrations/versions/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/migrations/versions/766abea7d207_initial_models.py b/migrations/versions/766abea7d207_initial_models.py
+new file mode 100644
+index 0000000..01f0689
+--- /dev/null
++++ b/migrations/versions/766abea7d207_initial_models.py
+@@ -0,0 +1,101 @@
++"""initial models
++
++Revision ID: 766abea7d207
++Revises: 
++Create Date: 2026-07-04 17:18:19.588555
++"""
++from typing import Sequence, Union
++
++from alembic import op
++import sqlalchemy as sa
++
++
++# revision identifiers, used by Alembic.
++revision: str = '766abea7d207'
++down_revision: Union[str, None] = None
++branch_labels: Union[str, Sequence[str], None] = None
++depends_on: Union[str, Sequence[str], None] = None
++
++
++def upgrade() -> None:
++    # ### commands auto generated by Alembic - please adjust! ###
++    op.create_table('stores',
++    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
++    sa.Column('store_url', sa.String(length=2048), nullable=False),
++    sa.Column('store_name', sa.String(length=255), nullable=True),
++    sa.Column('seller_id', sa.String(length=64), nullable=True),
++    sa.Column('created_at', sa.DateTime(), nullable=False),
++    sa.Column('updated_at', sa.DateTime(), nullable=False),
++    sa.PrimaryKeyConstraint('id'),
++    sa.UniqueConstraint('store_url')
++    )
++    op.create_table('products',
++    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
++    sa.Column('asin', sa.String(length=16), nullable=False),
++    sa.Column('store_id', sa.Integer(), nullable=True),
++    sa.Column('title', sa.String(length=512), nullable=True),
++    sa.Column('brand', sa.String(length=255), nullable=True),
++    sa.Column('category', sa.String(length=255), nullable=True),
++    sa.Column('image_url', sa.String(length=2048), nullable=True),
++    sa.Column('url', sa.String(length=2048), nullable=False),
++    sa.Column('created_at', sa.DateTime(), nullable=False),
++    sa.Column('updated_at', sa.DateTime(), nullable=False),
++    sa.ForeignKeyConstraint(['store_id'], ['stores.id'], ),
++    sa.PrimaryKeyConstraint('id')
++    )
++    op.create_index(op.f('ix_products_asin'), 'products', ['asin'], unique=True)
++    op.create_table('change_events',
++    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
++    sa.Column('product_id', sa.Integer(), nullable=False),
++    sa.Column('event_type', sa.String(length=32), nullable=False),
++    sa.Column('field_name', sa.String(length=64), nullable=True),
++    sa.Column('old_value', sa.Text(), nullable=True),
++    sa.Column('new_value', sa.Text(), nullable=True),
++    sa.Column('diff', sa.JSON(), nullable=True),
++    sa.Column('notified', sa.Boolean(), nullable=False),
++    sa.Column('created_at', sa.DateTime(), nullable=False),
++    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
++    sa.PrimaryKeyConstraint('id')
++    )
++    op.create_table('monitor_rules',
++    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
++    sa.Column('product_id', sa.Integer(), nullable=True),
++    sa.Column('store_id', sa.Integer(), nullable=True),
++    sa.Column('interval_minutes', sa.Integer(), nullable=False),
++    sa.Column('enabled', sa.Boolean(), nullable=False),
++    sa.Column('created_at', sa.DateTime(), nullable=False),
++    sa.Column('updated_at', sa.DateTime(), nullable=False),
++    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
++    sa.ForeignKeyConstraint(['store_id'], ['stores.id'], ),
++    sa.PrimaryKeyConstraint('id')
++    )
++    op.create_table('product_snapshots',
++    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
++    sa.Column('product_id', sa.Integer(), nullable=False),
++    sa.Column('price', sa.DECIMAL(precision=10, scale=2), nullable=True),
++    sa.Column('currency', sa.String(length=3), nullable=True),
++    sa.Column('stock_status', sa.String(length=16), nullable=True),
++    sa.Column('bsr', sa.Integer(), nullable=True),
++    sa.Column('bsr_category', sa.String(length=255), nullable=True),
++    sa.Column('rating', sa.DECIMAL(precision=3, scale=2), nullable=True),
++    sa.Column('review_count', sa.Integer(), nullable=True),
++    sa.Column('title', sa.String(length=512), nullable=True),
++    sa.Column('raw_data', sa.JSON(), nullable=True),
++    sa.Column('snapshot_time', sa.DateTime(), nullable=False),
++    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
++    sa.PrimaryKeyConstraint('id')
++    )
++    op.create_index(op.f('ix_product_snapshots_snapshot_time'), 'product_snapshots', ['snapshot_time'], unique=False)
++    # ### end Alembic commands ###
++
++
++def downgrade() -> None:
++    # ### commands auto generated by Alembic - please adjust! ###
++    op.drop_index(op.f('ix_product_snapshots_snapshot_time'), table_name='product_snapshots')
++    op.drop_table('product_snapshots')
++    op.drop_table('monitor_rules')
++    op.drop_table('change_events')
++    op.drop_index(op.f('ix_products_asin'), table_name='products')
++    op.drop_table('products')
++    op.drop_table('stores')
++    # ### end Alembic commands ###
+diff --git a/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc b/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc
+new file mode 100644
+index 0000000..07618e8
+Binary files /dev/null and b/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc differ
+diff --git a/models/__pycache__/__init__.cpython-312.pyc b/models/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..919dc46
+Binary files /dev/null and b/models/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/models/__pycache__/database.cpython-312.pyc b/models/__pycache__/database.cpython-312.pyc
+new file mode 100644
+index 0000000..cecee71
+Binary files /dev/null and b/models/__pycache__/database.cpython-312.pyc differ
+diff --git a/models/__pycache__/tables.cpython-312.pyc b/models/__pycache__/tables.cpython-312.pyc
+new file mode 100644
+index 0000000..e8f655e
+Binary files /dev/null and b/models/__pycache__/tables.cpython-312.pyc differ
+diff --git a/models/database.py b/models/database.py
+new file mode 100644
+index 0000000..e4147f1
+--- /dev/null
++++ b/models/database.py
+@@ -0,0 +1,23 @@
++"""数据库引擎与会话管理。"""
++
++from sqlalchemy import create_engine
++from sqlalchemy.orm import DeclarativeBase, sessionmaker
++
++
++class Base(DeclarativeBase):
++    pass
++
++
++class DatabaseManager:
++    def __init__(self, database_url: str):
++        self.engine = create_engine(database_url, echo=False)
++        self.session_factory = sessionmaker(bind=self.engine)
++
++    def create_all(self):
++        Base.metadata.create_all(self.engine)
++
++    def drop_all(self):
++        Base.metadata.drop_all(self.engine)
++
++    def session(self):
++        return self.session_factory()
+diff --git a/models/tables.py b/models/tables.py
+new file mode 100644
+index 0000000..2d5f278
+--- /dev/null
++++ b/models/tables.py
+@@ -0,0 +1,125 @@
++"""ORM 模型定义。"""
++
++import json
++from datetime import datetime, timezone
++from decimal import Decimal
++from typing import Any, Optional
++
++from sqlalchemy import (
++    Boolean,
++    Column,
++    DateTime,
++    DECIMAL,
++    ForeignKey,
++    Integer,
++    JSON,
++    String,
++    Text,
++)
++from sqlalchemy.orm import Mapped, mapped_column, relationship
++
++from .database import Base
++
++
++class Store(Base):
++    __tablename__ = "stores"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    store_url: Mapped[str] = mapped_column(String(2048), unique=True, nullable=False)
++    store_name: Mapped[Optional[str]] = mapped_column(String(255))
++    seller_id: Mapped[Optional[str]] = mapped_column(String(64))
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    products: Mapped[list["Product"]] = relationship(back_populates="store")
++
++
++class Product(Base):
++    __tablename__ = "products"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    asin: Mapped[str] = mapped_column(String(16), unique=True, nullable=False, index=True)
++    store_id: Mapped[Optional[int]] = mapped_column(ForeignKey("stores.id"))
++    title: Mapped[Optional[str]] = mapped_column(String(512))
++    brand: Mapped[Optional[str]] = mapped_column(String(255))
++    category: Mapped[Optional[str]] = mapped_column(String(255))
++    image_url: Mapped[Optional[str]] = mapped_column(String(2048))
++    url: Mapped[str] = mapped_column(String(2048), nullable=False)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    store: Mapped[Optional["Store"]] = relationship(back_populates="products")
++    snapshots: Mapped[list["ProductSnapshot"]] = relationship(back_populates="product")
++    change_events: Mapped[list["ChangeEvent"]] = relationship(back_populates="product")
++    monitor_rules: Mapped[list["MonitorRule"]] = relationship(back_populates="product")
++
++
++class ProductSnapshot(Base):
++    __tablename__ = "product_snapshots"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
++    price: Mapped[Optional[Decimal]] = mapped_column(DECIMAL(10, 2))
++    currency: Mapped[Optional[str]] = mapped_column(String(3))
++    stock_status: Mapped[Optional[str]] = mapped_column(String(16))
++    bsr: Mapped[Optional[int]] = mapped_column(Integer)
++    bsr_category: Mapped[Optional[str]] = mapped_column(String(255))
++    rating: Mapped[Optional[float]] = mapped_column(DECIMAL(3, 2))
++    review_count: Mapped[Optional[int]] = mapped_column(Integer)
++    title: Mapped[Optional[str]] = mapped_column(String(512))
++    raw_data: Mapped[Optional[dict]] = mapped_column(JSON)
++    snapshot_time: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc), index=True
++    )
++
++    product: Mapped["Product"] = relationship(back_populates="snapshots")
++
++
++class ChangeEvent(Base):
++    __tablename__ = "change_events"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
++    event_type: Mapped[str] = mapped_column(String(32), nullable=False)
++    field_name: Mapped[Optional[str]] = mapped_column(String(64))
++    old_value: Mapped[Optional[str]] = mapped_column(Text)
++    new_value: Mapped[Optional[str]] = mapped_column(Text)
++    diff: Mapped[Optional[dict]] = mapped_column(JSON)
++    notified: Mapped[bool] = mapped_column(Boolean, default=False)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++
++    product: Mapped["Product"] = relationship(back_populates="change_events")
++
++
++class MonitorRule(Base):
++    __tablename__ = "monitor_rules"
++
++    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
++    product_id: Mapped[Optional[int]] = mapped_column(ForeignKey("products.id"))
++    store_id: Mapped[Optional[int]] = mapped_column(ForeignKey("stores.id"))
++    interval_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=360)
++    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
++    created_at: Mapped[datetime] = mapped_column(
++        DateTime, default=lambda: datetime.now(timezone.utc)
++    )
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime,
++        default=lambda: datetime.now(timezone.utc),
++        onupdate=lambda: datetime.now(timezone.utc),
++    )
++
++    product: Mapped[Optional["Product"]] = relationship(back_populates="monitor_rules")
+diff --git a/tests/__pycache__/__init__.cpython-312.pyc b/tests/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..a8934bd
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc b/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc
+new file mode 100644
+index 0000000..4510099
+Binary files /dev/null and b/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc differ
+diff --git a/tests/models/__init__.py b/tests/models/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/models/__pycache__/__init__.cpython-312.pyc b/tests/models/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..84d41d2
+Binary files /dev/null and b/tests/models/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc b/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc
+new file mode 100644
+index 0000000..ed73b0c
+Binary files /dev/null and b/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc differ
+diff --git a/tests/models/test_tables.py b/tests/models/test_tables.py
+new file mode 100644
+index 0000000..ce0197a
+--- /dev/null
++++ b/tests/models/test_tables.py
+@@ -0,0 +1,55 @@
++"""数据库模型测试。"""
++
++import pytest
++from sqlalchemy import create_engine
++from sqlalchemy.orm import sessionmaker
++
++from models.database import Base
++from models.tables import Store, Product, ProductSnapshot, ChangeEvent, MonitorRule
++
++
++@pytest.fixture
++def db_session():
++    engine = create_engine("sqlite:///:memory:")
++    Base.metadata.create_all(engine)
++    session = sessionmaker(bind=engine)()
++    yield session
++    session.close()
++
++
++class TestStore:
++    def test_create_store(self, db_session):
++        store = Store(store_url="https://www.amazon.com/stores/page/XXX", store_name="Test Store")
++        db_session.add(store)
++        db_session.commit()
++        assert store.id is not None
++        assert store.store_name == "Test Store"
++
++
++class TestProduct:
++    def test_create_product(self, db_session):
++        product = Product(asin="B0EXAMPLE", url="https://www.amazon.com/dp/B0EXAMPLE")
++        db_session.add(product)
++        db_session.commit()
++        assert product.id is not None
++        assert product.asin == "B0EXAMPLE"
++
++    def test_product_unique_asin(self, db_session):
++        p1 = Product(asin="B0TEST", url="https://www.amazon.com/dp/B0TEST")
++        p2 = Product(asin="B0TEST", url="https://www.amazon.com/dp/B0TEST")
++        db_session.add(p1)
++        db_session.commit()
++        db_session.add(p2)
++        with pytest.raises(Exception):
++            db_session.commit()
++
++
++class TestMonitorRule:
++    def test_create_rule(self, db_session):
++        product = Product(asin="B0RULE", url="https://www.amazon.com/dp/B0RULE")
++        db_session.add(product)
++        db_session.flush()
++        rule = MonitorRule(product_id=product.id, interval_minutes=60)
++        db_session.add(rule)
++        db_session.commit()
++        assert rule.interval_minutes == 60

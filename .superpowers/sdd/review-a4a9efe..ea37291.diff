@@ -1,0 +1,125 @@
+﻿# Review package (fix): a4a9efe..ea37291
+
+
+## Commits
+
+ea37291 chore: add .gitignore and remove committed artifacts
+
+## Files changed
+
+ .gitignore                                              |   9 +++++++++
+ amazon_monitor.db                                       | Bin 45056 -> 0 bytes
+ migrations/__pycache__/env.cpython-312.pyc              | Bin 2566 -> 0 bytes
+ .../766abea7d207_initial_models.cpython-312.pyc         | Bin 8174 -> 0 bytes
+ models/__pycache__/__init__.cpython-312.pyc             | Bin 167 -> 0 bytes
+ models/__pycache__/database.cpython-312.pyc             | Bin 1680 -> 0 bytes
+ models/__pycache__/tables.cpython-312.pyc               | Bin 8622 -> 0 bytes
+ models/tables.py                                        |   5 ++---
+ tests/__pycache__/__init__.cpython-312.pyc              | Bin 166 -> 0 bytes
+ tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc | Bin 764 -> 0 bytes
+ tests/models/__pycache__/__init__.cpython-312.pyc       | Bin 173 -> 0 bytes
+ .../test_tables.cpython-312-pytest-9.1.1.pyc            | Bin 6744 -> 0 bytes
+ 12 files changed, 11 insertions(+), 3 deletions(-)
+
+## Diff
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..4bc6457
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,9 @@
++__pycache__/
++*.pyc
++*.pyo
++*.db
++.pytest_cache/
++.env
++*.egg-info/
++dist/
++build/
+diff --git a/amazon_monitor.db b/amazon_monitor.db
+deleted file mode 100644
+index 31d9598..0000000
+Binary files a/amazon_monitor.db and /dev/null differ
+diff --git a/migrations/__pycache__/env.cpython-312.pyc b/migrations/__pycache__/env.cpython-312.pyc
+deleted file mode 100644
+index ce3b642..0000000
+Binary files a/migrations/__pycache__/env.cpython-312.pyc and /dev/null differ
+diff --git a/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc b/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc
+deleted file mode 100644
+index 07618e8..0000000
+Binary files a/migrations/versions/__pycache__/766abea7d207_initial_models.cpython-312.pyc and /dev/null differ
+diff --git a/models/__pycache__/__init__.cpython-312.pyc b/models/__pycache__/__init__.cpython-312.pyc
+deleted file mode 100644
+index 919dc46..0000000
+Binary files a/models/__pycache__/__init__.cpython-312.pyc and /dev/null differ
+diff --git a/models/__pycache__/database.cpython-312.pyc b/models/__pycache__/database.cpython-312.pyc
+deleted file mode 100644
+index cecee71..0000000
+Binary files a/models/__pycache__/database.cpython-312.pyc and /dev/null differ
+diff --git a/models/__pycache__/tables.cpython-312.pyc b/models/__pycache__/tables.cpython-312.pyc
+deleted file mode 100644
+index e8f655e..0000000
+Binary files a/models/__pycache__/tables.cpython-312.pyc and /dev/null differ
+diff --git a/models/tables.py b/models/tables.py
+index 2d5f278..678bd84 100644
+--- a/models/tables.py
++++ b/models/tables.py
+@@ -1,16 +1,15 @@
+ """ORM 模型定义。"""
+ 
+-import json
+ from datetime import datetime, timezone
+ from decimal import Decimal
+-from typing import Any, Optional
++from typing import Optional
+ 
+ from sqlalchemy import (
+     Boolean,
+     Column,
+     DateTime,
+     DECIMAL,
+     ForeignKey,
+     Integer,
+     JSON,
+     String,
+@@ -69,21 +68,21 @@ class Product(Base):
+ class ProductSnapshot(Base):
+     __tablename__ = "product_snapshots"
+ 
+     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
+     price: Mapped[Optional[Decimal]] = mapped_column(DECIMAL(10, 2))
+     currency: Mapped[Optional[str]] = mapped_column(String(3))
+     stock_status: Mapped[Optional[str]] = mapped_column(String(16))
+     bsr: Mapped[Optional[int]] = mapped_column(Integer)
+     bsr_category: Mapped[Optional[str]] = mapped_column(String(255))
+-    rating: Mapped[Optional[float]] = mapped_column(DECIMAL(3, 2))
++    rating: Mapped[Optional[Decimal]] = mapped_column(DECIMAL(3, 2))
+     review_count: Mapped[Optional[int]] = mapped_column(Integer)
+     title: Mapped[Optional[str]] = mapped_column(String(512))
+     raw_data: Mapped[Optional[dict]] = mapped_column(JSON)
+     snapshot_time: Mapped[datetime] = mapped_column(
+         DateTime, default=lambda: datetime.now(timezone.utc), index=True
+     )
+ 
+     product: Mapped["Product"] = relationship(back_populates="snapshots")
+ 
+ 
+diff --git a/tests/__pycache__/__init__.cpython-312.pyc b/tests/__pycache__/__init__.cpython-312.pyc
+deleted file mode 100644
+index a8934bd..0000000
+Binary files a/tests/__pycache__/__init__.cpython-312.pyc and /dev/null differ
+diff --git a/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc b/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc
+deleted file mode 100644
+index 4510099..0000000
+Binary files a/tests/__pycache__/conftest.cpython-312-pytest-9.1.1.pyc and /dev/null differ
+diff --git a/tests/models/__pycache__/__init__.cpython-312.pyc b/tests/models/__pycache__/__init__.cpython-312.pyc
+deleted file mode 100644
+index 84d41d2..0000000
+Binary files a/tests/models/__pycache__/__init__.cpython-312.pyc and /dev/null differ
+diff --git a/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc b/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc
+deleted file mode 100644
+index ed73b0c..0000000
+Binary files a/tests/models/__pycache__/test_tables.cpython-312-pytest-9.1.1.pyc and /dev/null differ
