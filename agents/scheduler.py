@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
-from agents.base import AgentContext, BaseAgent
+from agents.base import AgentContext, AgentResult, BaseAgent
 from agents.orchestrator import OrchestratorAgent
 
 logger = logging.getLogger("amazon_monitor.scheduler")
@@ -80,6 +80,7 @@ class SchedulerAgent(BaseAgent):
         self._scheduler.shutdown(wait=False)
         logger.info("Scheduler stopped")
 
-    async def run(self, **kwargs) -> None:
+    async def run(self, **kwargs) -> AgentResult:
         """BaseAgent 接口兼容（调度器通过 start/stop 控制）。"""
         self.start()
+        return AgentResult(success=True)

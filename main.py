@@ -35,7 +35,9 @@ def main():
     logger.info("System ready. Press Ctrl+C to stop.")
 
     try:
-        asyncio.get_event_loop().run_forever()
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        loop.run_forever()
     except KeyboardInterrupt:
         logger.info("Shutting down...")
         scheduler.stop()

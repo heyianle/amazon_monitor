@@ -1,0 +1,117 @@
+﻿# Final Review - all commits
+
+
+## Commits
+
+c32fdd2 docs: add README and usage examples
+d6b8afc feat: complete Amazon Monitor multi-agent system
+e0f97e3 feat: add CLI tool with add/status/daemon commands
+055fbfd feat: add SchedulerAgent with APScheduler
+9c31fb6 feat: add OrchestratorAgent with retry logic
+531d6ed feat: add NotifierAgent with log, mail, webhook channels
+b132457 feat: add AnalyzerAgent with change detection
+e0b8d03 feat: add ParserAgent with HTML extraction
+36e098c feat: add ScraperAgent
+102a84e feat: add proxy manager, browser pool, captcha handler
+88f5d2f feat: add BaseAgent, AgentContext, AgentResult
+68b96fb feat: add URL parser and store service
+ea37291 chore: add .gitignore and remove committed artifacts
+a4a9efe feat: add database models and alembic migration
+e8472d7 chore: initial project scaffold
+
+## Files
+
+.gitignore
+.reasonix/desktop-topic-created-at.json
+.reasonix/desktop-topic-title-sources.json
+.reasonix/desktop-topic-titles.json
+.superpowers/sdd/progress.md
+.superpowers/sdd/review-102a84e..36e098c.diff
+.superpowers/sdd/review-36e098c..e0b8d03.diff
+.superpowers/sdd/review-68b96fb..88f5d2f.diff
+.superpowers/sdd/review-88f5d2f..102a84e.diff
+.superpowers/sdd/review-a4a9efe..ea37291.diff
+.superpowers/sdd/review-e8472d7..a4a9efe.diff
+.superpowers/sdd/review-ea37291..68b96fb.diff
+.superpowers/sdd/review-initial..e8472d7.diff
+.superpowers/sdd/review2-102a84e..36e098c.diff
+.superpowers/sdd/task-1-brief.md
+.superpowers/sdd/task-1-report.md
+.superpowers/sdd/task-10-brief.md
+.superpowers/sdd/task-10-report.md
+.superpowers/sdd/task-11-brief.md
+.superpowers/sdd/task-11-report.md
+.superpowers/sdd/task-12-brief.md
+.superpowers/sdd/task-12-report.md
+.superpowers/sdd/task-13-brief.md
+.superpowers/sdd/task-13-report.md
+.superpowers/sdd/task-14-brief.md
+.superpowers/sdd/task-2-brief.md
+.superpowers/sdd/task-2-fix-report.md
+.superpowers/sdd/task-2-report.md
+.superpowers/sdd/task-3-brief.md
+.superpowers/sdd/task-3-report.md
+.superpowers/sdd/task-4-brief.md
+.superpowers/sdd/task-4-report.md
+.superpowers/sdd/task-5-brief.md
+.superpowers/sdd/task-5-report.md
+.superpowers/sdd/task-6-brief.md
+.superpowers/sdd/task-6-report.md
+.superpowers/sdd/task-7-brief.md
+.superpowers/sdd/task-7-report.md
+.superpowers/sdd/task-8-brief.md
+.superpowers/sdd/task-8-report.md
+.superpowers/sdd/task-9-brief.md
+.superpowers/sdd/task-9-report.md
+README.md
+agents/__init__.py
+agents/analyzer.py
+agents/base.py
+agents/notifier.py
+agents/orchestrator.py
+agents/parser.py
+agents/scheduler.py
+agents/scraper.py
+alembic.ini
+cli.py
+config.py
+core/__init__.py
+core/browser_pool.py
+core/captcha_handler.py
+core/proxy_manager.py
+docs/superpowers/plans/2026-07-04-amazon-monitor-plan.md
+docs/superpowers/specs/2026-07-04-amazon-monitor-design.md
+main.py
+migrations/env.py
+migrations/script.py.mako
+migrations/versions/.gitkeep
+migrations/versions/766abea7d207_initial_models.py
+models/__init__.py
+models/database.py
+models/tables.py
+notifiers/__init__.py
+notifiers/logger.py
+notifiers/mail.py
+notifiers/webhook.py
+requirements.txt
+services/__init__.py
+services/store_service.py
+services/url_parser.py
+tests/__init__.py
+tests/agents/__init__.py
+tests/agents/fixtures/amazon_product.html
+tests/agents/test_analyzer.py
+tests/agents/test_base.py
+tests/agents/test_notifier.py
+tests/agents/test_orchestrator.py
+tests/agents/test_parser.py
+tests/agents/test_scheduler.py
+tests/agents/test_scraper.py
+tests/conftest.py
+tests/core/test_captcha_handler.py
+tests/core/test_proxy_manager.py
+tests/models/__init__.py
+tests/models/test_tables.py
+tests/services/__init__.py
+tests/services/test_store_service.py
+tests/services/test_url_parser.py

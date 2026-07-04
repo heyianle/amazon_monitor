@@ -84,7 +84,16 @@ def status():
 @click.option("--rule-id", type=int, required=True, help="监控规则 ID")
 def remove(rule_id: int):
     """删除监控规则。"""
-    click.echo(f"删除规则 {rule_id}（功能待实现）")
+    ctx = create_context()
+    with ctx.store_service.db.session() as session:
+        from models.tables import MonitorRule
+        rule = session.query(MonitorRule).filter_by(id=rule_id).first()
+        if not rule:
+            click.echo(f"❌ 未找到规则 ID: {rule_id}")
+            return
+        rule.enabled = False
+        session.commit()
+        click.echo(f"✅ 已禁用规则 {rule_id}")
 
 
 @cli.command()
@@ -99,7 +108,9 @@ def daemon():
     try:
         scheduler.start()
         click.echo("守护进程已启动，按 Ctrl+C 停止")
-        asyncio.get_event_loop().run_forever()
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        loop.run_forever()
     except KeyboardInterrupt:
         click.echo("\n正在停止...")
         scheduler.stop()

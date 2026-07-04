@@ -36,7 +36,7 @@ def notify_mail(events: list[ChangeEvent]) -> bool:
         msg.set_content("\n".join(body_lines))
 
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
-            if settings.smtp_user:
+            if settings.smtp_user and settings.smtp_password:
                 server.starttls()
                 server.login(settings.smtp_user, settings.smtp_password)
             server.send_message(msg)

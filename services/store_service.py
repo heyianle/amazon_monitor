@@ -64,12 +64,12 @@ class StoreService:
         with self.db.session() as session:
             snapshot = ProductSnapshot(
                 product_id=product_id,
-                price=Decimal(str(data["price"])) if data.get("price") else None,
+                price=Decimal(str(data["price"])) if data.get("price") is not None else None,
                 currency=data.get("currency"),
                 stock_status=data.get("stock_status"),
                 bsr=data.get("bsr"),
                 bsr_category=data.get("bsr_category"),
-                rating=float(data["rating"]) if data.get("rating") else None,
+                rating=Decimal(str(data["rating"])) if data.get("rating") is not None else None,
                 review_count=data.get("review_count"),
                 title=data.get("title"),
                 raw_data=data,

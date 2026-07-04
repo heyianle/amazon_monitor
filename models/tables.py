@@ -37,6 +37,7 @@ class Store(Base):
     )
 
     products: Mapped[list["Product"]] = relationship(back_populates="store")
+    monitor_rules: Mapped[list["MonitorRule"]] = relationship(back_populates="store")
 
 
 class Product(Base):
@@ -122,3 +123,4 @@ class MonitorRule(Base):
     )
 
     product: Mapped[Optional["Product"]] = relationship(back_populates="monitor_rules")
+    store: Mapped[Optional["Store"]] = relationship(back_populates="monitor_rules")
