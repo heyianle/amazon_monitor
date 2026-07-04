@@ -1,5 +1,13 @@
 """Amazon Monitor — Streamlit Web 管理界面。"""
 
+import sys
+from pathlib import Path
+
+# 将项目根目录加入 sys.path，确保 streamlit run 能找到模块
+_root = Path(__file__).resolve().parent.parent
+if str(_root) not in sys.path:
+    sys.path.insert(0, str(_root))
+
 import streamlit as st
 import pandas as pd
 
