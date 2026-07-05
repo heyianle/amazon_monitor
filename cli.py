@@ -2,6 +2,8 @@
 
 import asyncio
 import logging
+import sys
+import io
 
 import click
 
@@ -11,6 +13,15 @@ from config import settings
 from models.database import DatabaseManager
 from services.store_service import StoreService
 from services.url_parser import extract_asin, parse_amazon_url
+
+
+# 在 Windows 上使用 UTF-8 编码处理输出
+if sys.platform == "win32":
+    # 强制重新打开 stdout/stderr 为 UTF-8
+    if sys.stdout.encoding != "utf-8":
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    if sys.stderr.encoding != "utf-8":
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 
 def setup_logging():
@@ -49,7 +60,6 @@ def add(url: str, interval: int):
     elif parsed["type"] == "store":
         store = ctx.store_service.get_or_create_store(store_url=url)
         rule = ctx.store_service.create_rule(store_id=store.id, interval_minutes=interval)
-        # 注意：店铺下商品 ASIN 需通过扫描获取，这里先创建规则
         click.echo(f"[OK] 已添加店铺监控 {url}, 间隔: {interval} 分钟")
         click.echo("[INFO] 店铺商品列表需要首次扫描后才能逐个监控")
 
@@ -89,11 +99,11 @@ def remove(rule_id: int):
         from models.tables import MonitorRule
         rule = session.query(MonitorRule).filter_by(id=rule_id).first()
         if not rule:
-            click.echo(f"❌ 未找到规则 ID: {rule_id}")
+            click.echo(f"[ERROR] 未找到规则 ID: {rule_id}")
             return
         rule.enabled = False
         session.commit()
-        click.echo(f"✅ 已禁用规则 {rule_id}")
+        click.echo(f"[OK] 已禁用规则 {rule_id}")
 
 
 @cli.command()
